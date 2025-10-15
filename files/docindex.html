@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f0f0f0;
+    }
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+    .left {
+      width: 60%;
+      background-color: #28a745;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .right {
+      width: 40%;
+      background-color: #fcfafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .login-box {
+      background: #fff;
+      padding: 40px;
+      width: 80%;
+      max-width: 350px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      -webkit-box-reflect: below 0px linear-gradient(transparent, transparent 70%, rgba(0, 0, 0, 0.1));
+      transition: transform 0.3s ease;
+    }
+    .login-box:hover {
+      transform: translateY(-5px);
+    }
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #28a745;
+      letter-spacing: 1px;
+    }
+    .login-box input[type="text"],
+    .login-box input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      transition: border-color 0.3s ease;
+    }
+    .login-box input[type="text"]:focus,
+    .login-box input[type="password"]:focus {
+      border-color: #28a745;
+      outline: none;
+    }
+    .login-box button,
+    .guest-button {
+      position: relative;
+      overflow: hidden;
+      background-color: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      transition: background-color 0.3s ease;
+    }
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    .guest-button {
+      padding: 20px 40px;
+      font-size: 18px;
+    }
+    .login-box button:hover,
+    .guest-button:hover {
+      background-color: #28a745;
+    }
+    .login-box button::after,
+    .guest-button::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background-color: #f70586;
+      transition: width 0.3s ease;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .login-box button:hover::after,
+    .guest-button:hover::after {
+      width: 80%;
+    }
+    .login-box button span,
+    .guest-button span {
+      position: relative;
+      z-index: 2;
+    }
+    .back-link {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    /* Message styling */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .error {
+      background-color: #f2dede;
+      color: #a94442;
+    }
+    .success {
+      background-color: #dff0d8;
+      color: #3c763d;
+    }
+  </style>
+</head>
+<body>
+  <a href="landing.html" class="back-link">← Back to Selection</a>
+  <div class="container">
+    <div class="left">
+      <div class="login-box">
+        <h2>Doctor Sign In</h2>
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+          <input type="text" name="username" placeholder="Username" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <button type="submit"><span>Sign In</span></button>
+        </form>
+        <div id="message"></div>
+      </div>
+    </div>
+    <div class="right">
+      <button class="guest-button" onclick="handleGuestAccess()">
+        <span>Sign In Without Login</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+
+    // Handle doctor login
+    async function handleLogin(event) {
+      event.preventDefault();
+      const form = event.target;
+      const username = form.username.value;
+      const password = form.password.value;
+
+      try {
+        const response = await fetch(`${SERVER_URL}/api/doctor/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            username: username,
+            password: password
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // Store doctor info in localStorage
+          localStorage.setItem('doctorId', data.doctor_id);
+          localStorage.setItem('doctorName', data.name);
+          // Redirect to doctor dashboard
+          window.location.href = 'docdash.html';
+        } else {
+          showMessage(data.message || 'Invalid credentials', 'error');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showMessage('Unable to connect to the server. Please try again later.', 'error');
+      }
+
+      return false;
+    }
+
+    // Handle guest access
+    function handleGuestAccess() {
+      // For guest access, use default doctor credentials
+      localStorage.setItem('doctorId', '1');
+      localStorage.setItem('doctorName', 'Dr. John Smith');
+      window.location.href = 'docdash.html';
+    }
+
+    // Show message
+    function showMessage(message, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = message;
+    }
+  </script>
+</body>
+</html> 

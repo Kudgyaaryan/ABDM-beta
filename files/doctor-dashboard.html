@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .patient-list {
+            margin-top: 20px;
+        }
+        .patient-card {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .patient-card h3 {
+            margin: 0 0 10px 0;
+        }
+        .patient-info {
+            margin-bottom: 10px;
+        }
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .button:hover {
+            background-color: #45a049;
+        }
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        .error {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            width: 70%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+        .close {
+            float: right;
+            cursor: pointer;
+            font-size: 24px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Doctor Dashboard</h2>
+            <div>
+                <span id="doctorName">Loading...</span>
+                <button class="button" onclick="refreshPatients()">Refresh List</button>
+            </div>
+        </div>
+        <div id="message"></div>
+        <div class="patient-list" id="patientList">
+            <!-- Patient cards will be added here -->
+        </div>
+    </div>
+
+    <!-- Modal for creating medical record -->
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Create Medical Record</h3>
+            <form id="recordForm">
+                <div class="form-group">
+                    <label for="diagnosisType">Diagnosis Type:</label>
+                    <input type="text" id="diagnosisType" required>
+                </div>
+                <div class="form-group">
+                    <label for="symptoms">Symptoms:</label>
+                    <textarea id="symptoms" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="prescription">Prescription:</label>
+                    <textarea id="prescription" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="followUp">Follow-up Instructions:</label>
+                    <textarea id="followUp" rows="2"></textarea>
+                </div>
+                <button type="submit" class="button">Save Record</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_URL = 'http://localhost:5000';
+        let currentPatientId = null;
+        const doctorId = 1; // Default doctor ID
+
+        // Check if doctor is logged in
+        async function checkLogin() {
+            try {
+                const response = await fetch(`${SERVER_URL}/api/doctor/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('doctorName').textContent = `Dr. ${data.name}`;
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error('Login error:', error);
+                return false;
+            }
+        }
+
+        // Load patients
+        async function loadPatients() {
+            try {
+                const response = await fetch(`${SERVER_URL}/api/get-requests/${doctorId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const patientList = document.getElementById('patientList');
+                    patientList.innerHTML = '';
+                    
+                    data.patients.forEach(patient => {
+                        const card = document.createElement('div');
+                        card.className = 'patient-card';
+                        card.innerHTML = `
+                            <h3>Patient ID: ${patient.patient_id}</h3>
+                            <div class="patient-info">
+                                <p>Name: ${patient.name}</p>
+                                <p>Age: ${patient.age || 'Not specified'}</p>
+                                <p>Gender: ${patient.gender || 'Not specified'}</p>
+                                <p>Contact: ${patient.contact || 'Not specified'}</p>
+                                <p>Email: ${patient.email || 'Not specified'}</p>
+                            </div>
+                            <button class="button" onclick="showRecordModal('${patient.patient_id}')">Create Record</button>
+                            <button class="button" onclick="viewRecords('${patient.patient_id}')">View Records</button>
+                        `;
+                        patientList.appendChild(card);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading patients:', error);
+                showMessage('Error loading patients', 'error');
+            }
+        }
+
+        // Show modal for creating record
+        function showRecordModal(patientId) {
+            currentPatientId = patientId;
+            document.getElementById('recordModal').style.display = 'block';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('recordModal').style.display = 'none';
+            document.getElementById('recordForm').reset();
+        }
+
+        // Create medical record
+        async function createRecord(event) {
+            event.preventDefault();
+            
+            const recordData = {
+                patient_id: currentPatientId,
+                doctor_id: doctorId,
+                diagnosis_type: document.getElementById('diagnosisType').value,
+                symptoms: document.getElementById('symptoms').value,
+                prescription: document.getElementById('prescription').value,
+                follow_up: document.getElementById('followUp').value
+            };
+
+            try {
+                const response = await fetch(`${SERVER_URL}/api/create-record`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(recordData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('Record created successfully', 'success');
+                    closeModal();
+                    loadPatients(); // Refresh the list
+                } else {
+                    showMessage(data.message || 'Failed to create record', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating record:', error);
+                showMessage('Error creating record', 'error');
+            }
+        }
+
+        // View patient records
+        async function viewRecords(patientId) {
+            try {
+                const response = await fetch(`${SERVER_URL}/api/get-records/${patientId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const records = data.records;
+                    if (records.length === 0) {
+                        showMessage('No records found for this patient', 'error');
+                        return;
+                    }
+
+                    // Create a modal to display records
+                    const modal = document.createElement('div');
+                    modal.className = 'modal';
+                    modal.style.display = 'block';
+                    
+                    let recordsHtml = '<div class="modal-content"><span class="close" onclick="this.parentElement.parentElement.remove()">&times;</span>';
+                    recordsHtml += '<h3>Patient Records</h3>';
+                    
+                    records.forEach(record => {
+                        recordsHtml += `
+                            <div class="patient-card">
+                                <h4>Record #${record.id}</h4>
+                                <p><strong>Date:</strong> ${new Date(record.created_at).toLocaleString()}</p>
+                                <p><strong>Diagnosis:</strong> ${record.diagnosis_type}</p>
+                                <p><strong>Symptoms:</strong> ${record.symptoms}</p>
+                                <p><strong>Prescription:</strong> ${record.prescription}</p>
+                                ${record.follow_up ? `<p><strong>Follow-up:</strong> ${record.follow_up}</p>` : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    recordsHtml += '</div>';
+                    modal.innerHTML = recordsHtml;
+                    document.body.appendChild(modal);
+                }
+            } catch (error) {
+                console.error('Error viewing records:', error);
+                showMessage('Error loading records', 'error');
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+        }
+
+        // Refresh patient list
+        function refreshPatients() {
+            loadPatients();
+        }
+
+        // Initialize
+        window.addEventListener('load', async () => {
+            if (await checkLogin()) {
+                loadPatients();
+            } else {
+                showMessage('Failed to login as doctor', 'error');
+            }
+        });
+
+        // Add form submit handler
+        document.getElementById('recordForm').addEventListener('submit', createRecord);
+    </script>
+</body>
+</html> 

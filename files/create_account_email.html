@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cove - Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #0a0a10; /* Dark background */
+      color: #e0e0e0;
+      padding: 20px;
+    }
+
+    .create-account-container {
+      background-color: #1a1a2e; /* Slightly lighter dark for container */
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    .create-account-container h2 {
+      color: white; /* White heading */
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .create-account-container p {
+        color: #b0b0b0;
+        margin-bottom: 30px;
+        font-size: 1rem;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #b0b0b0;
+        font-size: 0.9rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2e2e4f; /* Darker input background */
+      color: #e0e0e0;
+      font-size: 1rem;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      box-shadow: 0 0 8px rgba(255, 0, 127, 0.6); /* Pink glow */
+    }
+
+    .next-button {
+      width: 100%;
+      padding: 12px;
+      background-color: #ff007f; /* Vibrant pink */
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .next-button:hover {
+      background-color: #e60073; /* Darker pink on hover */
+      box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 30px;
+      color: #b0b0b0;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+    }
+
+    .back-link:hover {
+      color: #ff007f; /* Pink hover effect */
+    }
+
+  </style>
+</head>
+<body>
+  <div class="create-account-container">
+    <h2>What's your email?</h2>
+    <p>Don't worry we won't tell anyone.</p>
+    <form id="emailForm">
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+      </div>
+      <button type="submit" class="next-button">Next</button>
+    </form>
+    <a href="index.html" class="back-link">Already have an account?</a>
+  </div>
+
+  <script>
+    document.getElementById('emailForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = this.querySelector('input[name="email"]').value;
+      // In a real application, you would send this email to your backend
+      // and then navigate to the next step, potentially passing the email
+      // or a token to the next page.
+      alert(`Email submitted: ${email}. Proceeding to password step.`);
+      // Redirect to the next step (create_account_password.html)
+      window.location.href = 'create_account_password.html';
+    });
+  </script>
+</body>
+</html> 

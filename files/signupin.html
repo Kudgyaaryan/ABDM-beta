@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cove - Access</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #0a0a10; /* Dark background */
+      color: #e0e0e0;
+      padding: 20px;
+    }
+
+    .login-container {
+      background-color: #1a1a2e; /* Slightly lighter dark for container */
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    .login-container h2 {
+      color: white; /* White heading */
+      margin-bottom: 30px;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #b0b0b0;
+        font-size: 0.9rem;
+    }
+
+    .input-group input[type="text"], /* Added type text for patient ID input */
+    .input-group input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2e2e4f; /* Darker input background */
+      color: #e0e0e0;
+      font-size: 1rem;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .input-group input[type="text"]:focus, /* Added type text */
+    .input-group input[type="password"]:focus {
+      outline: none;
+      box-shadow: 0 0 8px rgba(255, 0, 127, 0.6); /* Pink glow */
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 12px;
+      background-color: #ff007f; /* Vibrant pink */
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .login-button:hover {
+      background-color: #e60073; /* Darker pink on hover */
+      box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
+    }
+
+    .divider {
+        margin: 30px 0;
+        color: #b0b0b0;
+        font-size: 0.9rem;
+        position: relative;
+    }
+
+    .divider::before, .divider::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: 40%;
+        height: 1px;
+        background-color: #2e2e4f;
+    }
+
+    .divider::before {
+        left: 0;
+    }
+
+    .divider::after {
+        right: 0;
+    }
+
+    .social-login-buttons {
+        display: flex;
+        flex-direction: column; /* Stack social buttons vertically */
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .social-button {
+        display: flex; /* Use flexbox for icon and text alignment */
+        align-items: center; /* Vertically center icon and text */
+        justify-content: center; /* Horizontally center content */
+        background-color: #2e2e4f; /* Darker background for social buttons */
+        color: #e0e0e0;
+        border: none;
+        border-radius: 8px;
+        padding: 12px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        font-size: 1rem;
+    }
+
+     .social-button:hover {
+         background-color: #3a3a5e;
+     }
+
+    .social-button img {
+        width: 20px; /* Slightly smaller icon */
+        height: 20px;
+        margin-right: 10px; /* Space between icon and text */
+    }
+
+    .create-account-link {
+        color: #b0b0b0;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s ease;
+    }
+
+    .create-account-link:hover {
+        color: #ff007f; /* Pink hover effect */
+    }
+
+    .request-access-button {
+        background-color: #00cc66; /* Green button color */
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        margin-top: 20px;
+    }
+
+    .request-access-button:hover {
+         background-color: #00b359; /* Darker green on hover */
+         box-shadow: 0 4px 15px rgba(0, 204, 102, 0.4);
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .error {
+      background-color: #f2dede;
+      color: #a94442;
+    }
+    .success {
+      background-color: #dff0d8;
+      color: #3c763d;
+    }
+
+     /* Optional: Add back link to landing.html if needed */
+    .back-link-top {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: #e0e0e0;
+      text-decoration: none;
+      font-size: 1rem;
+      z-index: 1001;
+    }
+
+    .back-link-top:hover {
+      color: #ff007f;
+    }
+
+
+  </style>
+</head>
+<body>
+    <!-- Optional: Add back link to landing.html -->
+    <a href="landing.html" class="back-link-top">← Back to Landing</a>
+
+  <div class="login-container">
+    <h2>Patient Access</h2>
+    <form id="patientAccessForm">
+      <div class="input-group">
+        <label for="patientId">Patient ID</label>
+        <input type="text" id="patientId" name="patientId" placeholder="Enter your Patient ID">
+      </div>
+      
+      <button type="submit" class="login-button">Sign In with ID</button>
+    </form>
+
+    <div class="divider">OR</div>
+
+    <div class="social-login-buttons">
+        <!-- Google Login Button -->
+        <button class="social-button">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Icon">
+            <span>Sign in with Google</span>
+        </button>
+        <!-- Add other social login buttons as needed -->
+    </div>
+
+    <a href="create_account_email.html" class="create-account-link">Create Account</a>
+
+    <!-- Request Access button -->
+    <button class="request-access-button" onclick="handlePatientAccess()">
+        Request New Patient Access
+    </button>
+
+    <div id="message" class="message"></div>
+
+  </div>
+
+  <script>
+    // Using the original client-side JavaScript logic from your previous landingpage.html
+    // Note: This is client-side simulation. For a real app, you need a backend.
+    
+    // Assuming api.js is still relevant for these functions. 
+    // If not, the full function implementations would need to be included here.
+    // Since I don't have the content of api.js, I'm including a basic simulation
+    // based on the behavior described and the original landingpage.html script.
+
+    // Placeholder/Simulated API functions based on original script behavior
+    // In a real scenario, these would be actual async functions making fetch calls.
+    async function doctorLogin(username, password) { /* ... backend call ... */ return { success: false, message: 'Doctor login not implemented in this example' }; }
+    async function addNewPatient(patientData) { /* ... backend call ... */ return { success: true, patient_id: `PAT${new Date().getTime()}${Math.floor(Math.random() * 1000)}` }; }
+    // Assuming api.js has other relevant functions if needed by the original logic.
+
+    // Restoring the original handlePatientAccess logic
+    async function handlePatientAccess() {
+      try {
+        // Simulate creating a new patient record via a backend call
+        // The addNewPatient function is a placeholder for this backend interaction.
+        const patientData = { 
+          patient_name: "New Patient", age: null, gender: null, 
+          contact: null, email: null, doctor_id: 1 
+        }; // Sample data as seen in original script
+        const result = await addNewPatient(patientData);
+
+        if (result.success && result.patient_id) {
+          localStorage.setItem('patientId', result.patient_id);
+          showMessage(`Access granted! Your Patient ID is: ${result.patient_id}`, 'success');
+          // Redirect to patient dashboard or relevant page after a delay
+          setTimeout(() => {
+            window.location.href = 'patientdashboard.html'; // Update if your dashboard URL is different
+          }, 2000);
+        } else {
+          showMessage(result.message || 'Error creating patient record.', 'error');
+        }
+      } catch (error) {
+        console.error('Access request error:', error);
+        showMessage('An error occurred during access request.', 'error');
+      }
+    }
+    
+    // Restoring the original patient ID login logic (adapted from original index.html)
+    async function handleLogin(event) {
+      event.preventDefault();
+      const form = document.getElementById('patientAccessForm'); // Get the form
+      const patientId = form.querySelector('input[name="patientId"]').value;
+
+      if (!patientId) {
+          showMessage('Please enter a Patient ID.', 'error');
+          return false;
+      }
+
+      try {
+        // Simulate checking if patient exists via a backend call
+        // In a real app, this would be a fetch call like: 
+        // const checkResponse = await fetch(`${SERVER_URL}/api/patient/${patientId}`);
+        // const checkData = await checkResponse.json();
+
+        // Client-side simulation: Assume patient exists if ID is not empty.
+        const patientExists = patientId.trim() !== ''; // Basic check
+
+        if (patientExists) {
+          localStorage.setItem('patientId', patientId);
+          showMessage(`Signing in with Patient ID: ${patientId}`, 'success');
+          // Redirect to patient dashboard
+          setTimeout(() => {
+             window.location.href = 'patientdashboard.html'; // Update if your dashboard URL is different
+          }, 1000); // Short delay for message
+         
+        } else {
+          // This part might be less realistic client-side, 
+          // as we can't truly validate without a backend.
+          // The original index.html had a server check. 
+          // Keeping a placeholder error for structure.
+          showMessage('Invalid Patient ID. Please try again or request new access.', 'error');
+        }
+      } catch (error) {
+        console.error('Patient ID Login error:', error);
+        showMessage('An unexpected error occurred during Patient ID login.', 'error');
+      }
+
+      return false;
+    }
+
+    // Show message function (adapted from original index.html)
+    function showMessage(message, type) {
+      const messageDiv = document.getElementById('message');
+       if (messageDiv) {
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            // Clear message after a few seconds
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+            }, 5000); // Message disappears after 5 seconds
+        } else {
+            console.error("Message div not found!");
+        }
+    }
+
+    // Hook up the form submission to the handleLogin function
+    document.getElementById('patientAccessForm').addEventListener('submit', handleLogin);
+
+    // The Request Access button already has onclick="handlePatientAccess()" in the HTML.
+
+    // Note: The connection to api.js and SERVER_URL are kept as placeholders
+    // if your actual implementation relies on them. The functions above provide
+    // a client-side simulation of the original behavior.
+
+  </script>
+</body>
+</html> 

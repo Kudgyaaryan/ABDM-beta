@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request Doctor Access</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f8f9fa;
+    }
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar styling */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #f70586 0%, #ff4da6 100%);
+      padding: 30px;
+      color: white;
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      height: 100vh;
+      transition: transform 0.3s ease;
+    }
+    .sidebar:hover {
+      transform: translateX(5px);
+    }
+    .sidebar h2 {
+      margin-bottom: 40px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      font-size: 24px;
+      font-weight: 600;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .nav-links {
+      list-style: none;
+    }
+    .nav-links li {
+      margin-bottom: 20px;
+      transform: translateX(0);
+      transition: transform 0.3s ease;
+    }
+    .nav-links li:hover {
+      transform: translateX(10px);
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .nav-links a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover::before {
+      transform: translateX(0);
+    }
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .nav-links i {
+      margin-right: 15px;
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover i {
+      transform: scale(1.2);
+    }
+    /* Main content area */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      background-color: #f8f9fa;
+      margin-left: 280px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transform: translateY(0);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .header:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+      font-weight: 600;
+      position: relative;
+    }
+    .header h1::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+      transition: width 0.3s ease;
+    }
+    .header:hover h1::after {
+      width: 100%;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8f9fa;
+      padding: 10px 20px;
+      border-radius: 12px;
+      transition: transform 0.3s ease;
+    }
+    .user-info:hover {
+      transform: scale(1.05);
+    }
+    .user-info i {
+      color: #f70586;
+      font-size: 24px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .user-info span {
+      color: #333;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    /* Request form styling */
+    .request-form {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      max-width: 600px;
+      margin: 0 auto;
+      transform: translateY(0);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .request-form:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: #333;
+      font-weight: 500;
+      font-size: 16px;
+      transition: color 0.3s ease;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+    .form-group input:focus {
+      border-color: #f70586;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(247, 5, 134, 0.1);
+      background: white;
+    }
+    .form-group input:focus + label {
+      color: #f70586;
+    }
+    .submit-btn {
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(247, 5, 134, 0.2);
+    }
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+    .message {
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .error {
+      background-color: #fff2f2;
+      color: #ff4d4d;
+      border: 1px solid #ffcccc;
+    }
+    .success {
+      background-color: #f0fff4;
+      color: #38a169;
+      border: 1px solid #c6f6d5;
+    }
+    .info-box {
+      background: #f8f9fa;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 30px;
+      transition: transform 0.3s ease;
+    }
+    .info-box:hover {
+      transform: translateY(-3px);
+    }
+    .info-box h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-box h3 i {
+      color: #f70586;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .info-box p {
+      color: #666;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Patient Portal</h2>
+      <ul class="nav-links">
+        <li><a href="patientdashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+        <li><a href="patientmedicalrecord.html"><i class="fas fa-file-medical"></i> Medical Records</a></li>
+        <li><a href="patientappointments.html"><i class="fas fa-calendar"></i> Appointments</a></li>
+        <li><a href="patientprescriptions.html"><i class="fas fa-prescription"></i> Prescriptions</a></li>
+        <li><a href="patientbilling.html"><i class="fas fa-file-invoice-dollar"></i> Billing</a></li>
+        <li><a href="patientprofile.html"><i class="fas fa-user"></i> Profile</a></li>
+        <li><a href="patientsettings.html"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <h1>Request Doctor Access</h1>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="patientName">Loading...</span>
+        </div>
+      </div>
+
+      <div id="message"></div>
+
+      <div class="request-form">
+        <div class="info-box">
+          <h3><i class="fas fa-info-circle"></i> About Doctor Access</h3>
+          <p>Request access to share your medical records with a specific doctor. Once approved, the doctor will be able to view your medical history and provide better care.</p>
+        </div>
+
+        <form id="accessForm" onsubmit="return handleRequest(event)">
+          <div class="form-group">
+            <label for="patientId">Your Patient ID</label>
+            <input type="text" id="patientId" readonly>
+          </div>
+          <div class="form-group">
+            <label for="doctorId">Doctor ID</label>
+            <input type="text" id="doctorId" placeholder="Enter the Doctor's ID" required>
+          </div>
+          <button type="submit" class="submit-btn">Request Access</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+
+    // Get patient ID from localStorage
+    const patientId = localStorage.getItem('patientId');
+    if (!patientId) {
+      window.location.href = 'index.html';
+    }
+
+    // Load patient information
+    async function loadPatientInfo() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/patient/${patientId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('patientName').textContent = data.patient.name;
+          document.getElementById('patientId').value = patientId;
+        }
+      } catch (error) {
+        console.error('Error loading patient info:', error);
+      }
+    }
+
+    // Handle access request
+    async function handleRequest(event) {
+      event.preventDefault();
+      
+      const doctorId = document.getElementById('doctorId').value;
+
+      try {
+        const response = await fetch(`${SERVER_URL}/api/request-access`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            patient_id: patientId,
+            doctor_id: doctorId
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage('Access request sent successfully! The doctor will review your request.', 'success');
+          // Clear form
+          document.getElementById('doctorId').value = '';
+        } else {
+          showMessage(data.message || 'Failed to send access request', 'error');
+        }
+      } catch (error) {
+        console.error('Error sending request:', error);
+        showMessage('Unable to connect to the server. Please try again later.', 'error');
+      }
+
+      return false;
+    }
+
+    // Show message
+    function showMessage(message, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.className = `message ${type}`;
+      messageDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        ${message}
+      `;
+    }
+
+    // Load data when page loads
+    window.onload = () => {
+      loadPatientInfo();
+    };
+  </script>
+</body>
+</html> 

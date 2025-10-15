@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Medical Records</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f8f9fa;
+    }
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar styling */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #f70586 0%, #ff4da6 100%);
+      padding: 30px;
+      color: white;
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+    }
+    .sidebar h2 {
+      margin-bottom: 40px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .nav-links {
+      list-style: none;
+    }
+    .nav-links li {
+      margin-bottom: 20px;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-size: 16px;
+    }
+    .nav-links a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateX(5px);
+    }
+    .nav-links a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .nav-links i {
+      margin-right: 15px;
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+    /* Main content area */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      background-color: #f8f9fa;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8f9fa;
+      padding: 10px 20px;
+      border-radius: 12px;
+    }
+    .user-info i {
+      color: #f70586;
+      font-size: 24px;
+    }
+    .user-info span {
+      color: #333;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    /* Medical records styling */
+    .medical-records {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+    .record-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+    .record-card:hover {
+      transform: translateY(-5px);
+    }
+    .record-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+    }
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    .record-date {
+      color: #666;
+      font-size: 14px;
+      background: #f8f9fa;
+      padding: 8px 15px;
+      border-radius: 8px;
+    }
+    .record-type {
+      color: #f70586;
+      font-weight: 600;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .record-type i {
+      font-size: 24px;
+    }
+    .doctor-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px solid #eee;
+    }
+    .doctor-info i {
+      color: #f70586;
+      font-size: 24px;
+    }
+    .doctor-info span {
+      color: #333;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .record-content {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+    .record-box {
+      background: #f8f9fa;
+      padding: 25px;
+      border-radius: 15px;
+      border: 1px solid #eee;
+      transition: all 0.3s ease;
+    }
+    .record-box:hover {
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      border-color: #f70586;
+    }
+    .record-box h3 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .record-box h3 i {
+      color: #f70586;
+      font-size: 20px;
+    }
+    .record-box p {
+      color: #666;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .no-records {
+      text-align: center;
+      padding: 60px 40px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    .no-records i {
+      font-size: 60px;
+      color: #f70586;
+      margin-bottom: 25px;
+      opacity: 0.5;
+    }
+    .no-records p {
+      color: #666;
+      font-size: 18px;
+    }
+    .message {
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+    .error {
+      background-color: #fff2f2;
+      color: #ff4d4d;
+      border: 1px solid #ffcccc;
+    }
+    .success {
+      background-color: #f0fff4;
+      color: #38a169;
+      border: 1px solid #c6f6d5;
+    }
+    .lab-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .lab-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(247, 5, 134, 0.2);
+    }
+    .lab-button i {
+      font-size: 16px;
+    }
+    .lab-reports {
+      background: linear-gradient(to right, #fff5f9, #fff);
+      border: 1px solid #ffd6e7;
+    }
+    .lab-reports h3 i {
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Patient Portal</h2>
+      <ul class="nav-links">
+        <li><a href="patientdashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+        <li><a href="#" class="active"><i class="fas fa-file-medical"></i> Medical Records</a></li>
+        <li><a href="patientappointments.html"><i class="fas fa-calendar"></i> Appointments</a></li>
+        <li><a href="patientprescriptions.html"><i class="fas fa-prescription"></i> Prescriptions</a></li>
+        <li><a href="patientbilling.html"><i class="fas fa-file-invoice-dollar"></i> Billing</a></li>
+        <li><a href="patientprofile.html"><i class="fas fa-user"></i> Profile</a></li>
+        <li><a href="patientsettings.html"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <h1>My Medical Records</h1>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="patientName">Loading...</span>
+        </div>
+      </div>
+
+      <div id="message"></div>
+      <div class="medical-records" id="medicalRecords">
+        <!-- Records will be populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+
+    // Get patient ID from localStorage
+    const patientId = localStorage.getItem('patientId');
+    if (!patientId) {
+      window.location.href = 'index.html';
+    }
+
+    // Load patient information
+    async function loadPatientInfo() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/patient/${patientId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('patientName').textContent = data.patient.name;
+        }
+      } catch (error) {
+        console.error('Error loading patient info:', error);
+      }
+    }
+
+    // Load patient records
+    async function loadRecords() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/get-records/${patientId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          const records = data.records;
+          const recordsContainer = document.getElementById('medicalRecords');
+          
+          if (records.length === 0) {
+            recordsContainer.innerHTML = `
+              <div class="no-records">
+                <i class="fas fa-file-medical"></i>
+                <p>No medical records found</p>
+              </div>
+            `;
+            return;
+          }
+
+          recordsContainer.innerHTML = records.map(record => `
+            <div class="record-card">
+              <div class="record-header">
+                <span class="record-type">
+                  <i class="fas fa-stethoscope"></i>
+                  ${record.diagnosis_type}
+                </span>
+                <span class="record-date">${new Date(record.created_at).toLocaleString()}</span>
+              </div>
+              <div class="doctor-info">
+                <i class="fas fa-user-md"></i>
+                <span>Dr. ${record.doctor_name || 'Unknown'}</span>
+              </div>
+              <div class="record-content">
+                <div class="record-box">
+                  <h3><i class="fas fa-notes-medical"></i> Symptoms</h3>
+                  <p>${record.symptoms}</p>
+                </div>
+                <div class="record-box">
+                  <h3><i class="fas fa-prescription"></i> Prescription</h3>
+                  <p>${record.prescription}</p>
+                </div>
+                ${record.follow_up ? `
+                  <div class="record-box">
+                    <h3><i class="fas fa-calendar-check"></i> Follow-up Instructions</h3>
+                    <p>${record.follow_up}</p>
+                  </div>
+                ` : ''}
+                ${record.lab_reports ? `
+                  <div class="record-box lab-reports">
+                    <h3><i class="fas fa-flask"></i> Required Lab Reports</h3>
+                    <p>${record.lab_reports}</p>
+                    <a href="patientlab.html" class="lab-button">
+                      <i class="fas fa-calendar-plus"></i> Book Lab Test
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (error) {
+        console.error('Error loading records:', error);
+        document.getElementById('medicalRecords').innerHTML = `
+          <div class="message error">
+            <i class="fas fa-exclamation-circle"></i>
+            Error loading medical records. Please try again later.
+          </div>
+        `;
+      }
+    }
+
+    // Load data when page loads
+    window.onload = () => {
+      loadPatientInfo();
+      loadRecords();
+    };
+  </script>
+</body>
+</html> 

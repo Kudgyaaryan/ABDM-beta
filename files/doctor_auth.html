@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0a0a10; color: #e0e0e0; font-family: 'Montserrat', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    .auth-container { background: #1a1a2e; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 350px; text-align: center; }
+    .auth-container h2 { margin-bottom: 20px; font-size: 1.6rem; font-weight: 700; color: #fff; }
+    .form-group { margin-bottom: 18px; text-align: left; }
+    .form-group label { display: block; margin-bottom: 6px; color: #b0b0b0; font-size: 0.95rem; }
+    .form-group input { width: 100%; padding: 10px; border: none; border-radius: 8px; background: #2e2e4f; color: #e0e0e0; font-size: 1rem; margin-bottom: 2px; }
+    .form-button { width: 100%; padding: 12px; background: #ff007f; color: #fff; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 10px; transition: background 0.3s; }
+    .form-button:hover { background: #e60073; }
+    .message { margin-top: 15px; padding: 10px; border-radius: 8px; text-align: center; font-size: 0.95rem; }
+    .error { background: #f2dede; color: #a94442; }
+    .success { background: #dff0d8; color: #3c763d; }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <h2>Doctor Login</h2>
+    <form id="doctorLoginForm">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Doctor username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Doctor password" required>
+      </div>
+      <button type="submit" class="form-button">Login</button>
+    </form>
+    <div class="message" id="message"></div>
+  </div>
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+    const doctorLoginForm = document.getElementById('doctorLoginForm');
+    const messageDiv = document.getElementById('message');
+
+    doctorLoginForm.onsubmit = async function(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !password) {
+        showMessage('Please enter username and password.', 'error');
+        return;
+      }
+      showMessage('Logging in...', 'info');
+      try {
+        const response = await fetch(`${SERVER_URL}/api/doctor/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await response.json();
+        if (data.success) {
+          localStorage.setItem('doctorId', data.doctor_id);
+          localStorage.setItem('doctorName', data.name);
+          showMessage('Login successful!', 'success');
+          setTimeout(() => window.location.href = 'docdash.html', 1000);
+        } else {
+          showMessage(data.message || 'Invalid credentials.', 'error');
+        }
+      } catch (error) {
+        showMessage('Unable to connect to server.', 'error');
+      }
+    };
+
+    function showMessage(msg, type) {
+      messageDiv.textContent = msg;
+      messageDiv.className = `message ${type}`;
+    }
+  </script>
+</body>
+</html>

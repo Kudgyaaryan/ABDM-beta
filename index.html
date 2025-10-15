@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cove - Your Healthcare Companion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: #0a0a10; /* Even darker background */
+            color: #e0e0e0; /* Light grey text */
+            line-height: 1.6;
+            overflow-x: hidden;
+            /* Added background image */
+            background-image: url('images/image.png'); /* Path to your image */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed; /* Optional: for parallax effect */
+        }
+
+        .navbar {
+            background-color: rgba(10, 10, 16, 0.9); /* Darker background with slight transparency */
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* Removed backdrop-filter for a cleaner look */
+        }
+
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .navbar-links a:hover {
+            color: #ff007f; /* Pink hover effect */
+        }
+
+        .logo {
+            font-size: 1.5rem; /* Slightly smaller logo */
+            font-weight: bold;
+            color: white; /* White logo */
+            text-decoration: none;
+        }
+
+        .login-btn {
+            background-color: #00cc66; /* Green button color */
+            color: white;
+            padding: 0.5rem 1.5rem; /* Smaller padding */
+            border-radius: 25px;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 204, 102, 0.4);
+            background-color: #00b359; /* Darker green on hover */
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column; /* Stack content vertically */
+            justify-content: center; /* Center content vertically */
+            align-items: center;
+            padding: 0 5%;
+            position: relative;
+            /* Removed background-color to show body background image */
+            /* background-color: #0a0a10; */
+            color: white;
+            text-align: center;
+             /* Added dark overlay */
+            box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.6); /* Adjust opacity as needed */
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem; /* Reduced margin */
+            color: white;
+            line-height: 1.2;
+            text-shadow: 2px 2px 8px rgba(255, 0, 127, 0.5); /* Pink glow effect */
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .features {
+            padding: 5rem 5%;
+            background-color: #1a1a2e; /* Dark background color */
+            position: relative;
+            z-index: 2;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: white; /* White heading */
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+        }
+
+        .features h2.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: #2e2e4f; /* Slightly lighter dark background for cards */
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            color: #e0e0e0; /* Light grey text */
+        }
+
+        .feature-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-card h3 {
+            color: #ff007f; /* Vibrant pink */
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+             font-family: 'Montserrat', sans-serif;
+             font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #b0b0b0; /* Lighter grey text for paragraphs */
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 5rem 5%;
+            background: #0a0a10; /* Dark background color */
+            position: relative;
+            z-index: 2;
+            color: white;
+        }
+
+         .cta-section h2 {
+             color: white;
+             font-family: 'Montserrat', sans-serif;
+             font-weight: 700;
+         }
+
+        .cta-btn {
+            display: inline-block;
+            background-color: #00cc66; /* Green button color */
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            margin-top: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 204, 102, 0.4);
+            background-color: #00b359; /* Darker green on hover */
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="#" class="logo">Cove</a>
+        <div class="navbar-links">
+            <a href="#features">Features</a>
+            <a href="#services">Services</a>
+            <a href="#faq">FAQ</a>
+            <a href="#company">Company</a>
+            <a href="files/signupin.html" class="login-btn">Login</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Your Healthcare Journey, Simplified</h1>
+            <p>Experience seamless healthcare management with Cove. Access your medical records, schedule appointments, and connect with healthcare providers - all in one place.</p>
+            <a href="files/signupin.html" class="cta-btn">Get Started</a>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <h2>Why Choose Cove?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>Easy Access</h3>
+                <p>Quick and secure access to your medical records and healthcare information anytime, anywhere.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Smart Scheduling</h3>
+                <p>Book and manage your appointments with ease, with automated reminders and updates.</p>
+            </div>
+            <div class="feature-card">
+                <h3>Secure Platform</h3>
+                <p>Your health data is protected with state-of-the-art security measures and encryption.</p>
+            </div>
+            <div class="feature-card">
+                <h3>24/7 Support</h3>
+                <p>Round-the-clock assistance and support for all your healthcare needs.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Transform Your Healthcare Experience?</h2>
+        <p>Join thousands of patients who trust Cove for their healthcare management.</p>
+        <a href="files/signupin.html" class="cta-btn">Get Started Now</a>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        // Observe all feature cards and headings
+        document.querySelectorAll('.feature-card, .features h2').forEach((el) => observer.observe(el));
+    </script>
+</body>
+</html> 

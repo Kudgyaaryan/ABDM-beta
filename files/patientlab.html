@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Lab Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f8f9fa;
+    }
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar styling */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #f70586 0%, #ff4da6 100%);
+      padding: 30px;
+      color: white;
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      height: 100vh;
+      transition: transform 0.3s ease;
+    }
+    .sidebar:hover {
+      transform: translateX(5px);
+    }
+    .sidebar h2 {
+      margin-bottom: 40px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      font-size: 24px;
+      font-weight: 600;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .nav-links {
+      list-style: none;
+    }
+    .nav-links li {
+      margin-bottom: 20px;
+      transform: translateX(0);
+      transition: transform 0.3s ease;
+    }
+    .nav-links li:hover {
+      transform: translateX(10px);
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .nav-links a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover::before {
+      transform: translateX(0);
+    }
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .nav-links i {
+      margin-right: 15px;
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover i {
+      transform: scale(1.2);
+    }
+    /* Main content area */
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      background-color: #f8f9fa;
+      margin-left: 280px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transform: translateY(0);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .header:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+      font-weight: 600;
+      position: relative;
+    }
+    .header h1::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+      transition: width 0.3s ease;
+    }
+    .header:hover h1::after {
+      width: 100%;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8f9fa;
+      padding: 10px 20px;
+      border-radius: 12px;
+      transition: transform 0.3s ease;
+    }
+    .user-info:hover {
+      transform: scale(1.05);
+    }
+    .user-info i {
+      color: #f70586;
+      font-size: 24px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .user-info span {
+      color: #333;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    /* Lab tests section */
+    .lab-tests {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+    .lab-test-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .lab-test-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+    .lab-test-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+    }
+    .lab-test-card h3 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lab-test-card h3 i {
+      color: #f70586;
+    }
+    .lab-test-card p {
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .lab-test-card .doctor-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    .lab-test-card .doctor-info i {
+      color: #f70586;
+    }
+    .lab-test-card .doctor-info span {
+      color: #666;
+      font-size: 14px;
+    }
+    .book-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(90deg, #f70586 0%, #ff4da6 100%);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .book-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(247, 5, 134, 0.2);
+    }
+    .book-button i {
+      font-size: 16px;
+    }
+    .no-tests {
+      text-align: center;
+      padding: 60px 40px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    .no-tests i {
+      font-size: 60px;
+      color: #f70586;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    .no-tests p {
+      color: #666;
+      font-size: 16px;
+    }
+    .message {
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .error {
+      background-color: #fff2f2;
+      color: #ff4d4d;
+      border: 1px solid #ffcccc;
+    }
+    .success {
+      background-color: #f0fff4;
+      color: #38a169;
+      border: 1px solid #c6f6d5;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Patient Portal</h2>
+      <ul class="nav-links">
+        <li><a href="patientdashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+        <li><a href="patientmedicalrecord.html"><i class="fas fa-file-medical"></i> Medical Records</a></li>
+        <li><a href="patientappointments.html"><i class="fas fa-calendar"></i> Appointments</a></li>
+        <li><a href="patientprescriptions.html"><i class="fas fa-prescription"></i> Prescriptions</a></li>
+        <li><a href="patientbilling.html"><i class="fas fa-file-invoice-dollar"></i> Billing</a></li>
+        <li><a href="patientprofile.html"><i class="fas fa-user"></i> Profile</a></li>
+        <li><a href="patientsettings.html"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <h1>Book Lab Test</h1>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="patientName">Loading...</span>
+        </div>
+      </div>
+
+      <div id="message"></div>
+
+      <div class="lab-tests" id="labTests">
+        <!-- Lab tests will be populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+
+    // Get patient ID from localStorage
+    const patientId = localStorage.getItem('patientId');
+    if (!patientId) {
+      window.location.href = 'index.html';
+    }
+
+    // Load patient information
+    async function loadPatientInfo() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/patient/${patientId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('patientName').textContent = data.patient.name;
+        }
+      } catch (error) {
+        console.error('Error loading patient info:', error);
+      }
+    }
+
+    // Load lab tests
+    async function loadLabTests() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/get-records/${patientId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          const records = data.records.filter(record => record.lab_reports);
+          const labTestsContainer = document.getElementById('labTests');
+          
+          if (records.length === 0) {
+            labTestsContainer.innerHTML = `
+              <div class="no-tests">
+                <i class="fas fa-flask"></i>
+                <p>No lab tests prescribed yet</p>
+              </div>
+            `;
+            return;
+          }
+
+          labTestsContainer.innerHTML = records.map(record => `
+            <div class="lab-test-card">
+              <h3><i class="fas fa-flask"></i> ${record.diagnosis_type}</h3>
+              <div class="doctor-info">
+                <i class="fas fa-user-md"></i>
+                <span>Prescribed by Dr. ${record.doctor_name || 'Unknown'}</span>
+              </div>
+              <p>${record.lab_reports}</p>
+              <button class="book-button" onclick="bookLabTest('${record.id}')">
+                <i class="fas fa-calendar-plus"></i> Book This Test
+              </button>
+            </div>
+          `).join('');
+        }
+      } catch (error) {
+        console.error('Error loading lab tests:', error);
+        document.getElementById('labTests').innerHTML = `
+          <div class="message error">
+            <i class="fas fa-exclamation-circle"></i>
+            Error loading lab tests. Please try again later.
+          </div>
+        `;
+      }
+    }
+
+    // Book lab test
+    async function bookLabTest(recordId) {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/book-lab-test`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            patient_id: patientId,
+            record_id: recordId
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage('Lab test booked successfully!', 'success');
+        } else {
+          showMessage(data.message || 'Failed to book lab test', 'error');
+        }
+      } catch (error) {
+        console.error('Error booking lab test:', error);
+        showMessage('Unable to connect to the server. Please try again later.', 'error');
+      }
+    }
+
+    // Show message
+    function showMessage(message, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.className = `message ${type}`;
+      messageDiv.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        ${message}
+      `;
+    }
+
+    // Load data when page loads
+    window.onload = () => {
+      loadPatientInfo();
+      loadLabTests();
+    };
+  </script>
+</body>
+</html> 

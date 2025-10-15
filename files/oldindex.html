@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient Login</title>
+  <style>
+    /* Basic Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Helvetica Neue', sans-serif;
+      background: #f0f0f0;
+    }
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+    /* Left side: 60% width, background #f70586 */
+    .left {
+      width: 60%;
+      background-color: #f70586;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    /* Right side: 40% width, background #fcfafb */
+    .right {
+      width: 40%;
+      background-color: #fcfafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    /* Login Box with beveled curves and reflection */
+    .login-box {
+      background: #fff;
+      padding: 40px;
+      width: 80%;
+      max-width: 350px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      -webkit-box-reflect: below 0px linear-gradient(transparent, transparent 70%, rgba(0, 0, 0, 0.1));
+      transition: transform 0.3s ease;
+    }
+    .login-box:hover {
+      transform: translateY(-5px);
+    }
+    .login-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #f70586;
+      letter-spacing: 1px;
+    }
+    /* Input styles with focus effect */
+    .login-box input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      transition: border-color 0.3s ease;
+    }
+    .login-box input[type="text"]:focus {
+      border-color: #28a745;
+      outline: none;
+    }
+    /* Button styling */
+    .login-box button,
+    .guest-button {
+      position: relative;
+      overflow: hidden;
+      background-color: #f70586;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      transition: background-color 0.3s ease;
+    }
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    .guest-button {
+      padding: 20px 40px;
+      font-size: 18px;
+    }
+    /* Maintain same background on hover */
+    .login-box button:hover,
+    .guest-button:hover {
+      background-color: #f70586;
+    }
+    /* Green underline effect for buttons */
+    .login-box button::after,
+    .guest-button::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background-color: #28a745;
+      transition: width 0.3s ease;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .login-box button:hover::after,
+    .guest-button:hover::after {
+      width: 80%;
+    }
+    /* Ensure button text stays above the pseudo-element */
+    .login-box button span,
+    .guest-button span {
+      position: relative;
+      z-index: 2;
+    }
+    /* Back link styling */
+    .back-link {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    /* Message styling */
+    .message {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .error {
+      background-color: #f2dede;
+      color: #a94442;
+    }
+    .success {
+      background-color: #dff0d8;
+      color: #3c763d;
+    }
+  </style>
+</head>
+<body>
+  <a href="landing.html" class="back-link">← Back to Selection</a>
+  <div class="container">
+    <!-- Left Section with Login Box -->
+    <div class="left">
+      <div class="login-box">
+        <h2>Patient Sign In</h2>
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+          <input type="text" name="patientId" placeholder="Enter your Patient ID" required>
+          <button type="submit"><span>Sign In</span></button>
+        </form>
+        <div id="message"></div>
+      </div>
+    </div>
+    <!-- Right Section with Guest Sign In Button -->
+    <div class="right">
+      <button class="guest-button" onclick="handleGuestAccess()">
+        <span>Request Access</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+
+    // Handle patient login
+    async function handleLogin(event) {
+      event.preventDefault();
+      const form = event.target;
+      const patientId = form.patientId.value;
+
+      try {
+        // First check if the patient exists
+        const checkResponse = await fetch(`${SERVER_URL}/api/patient/${patientId}`);
+        const checkData = await checkResponse.json();
+
+        if (checkData.success) {
+          // Store patient ID in localStorage
+          localStorage.setItem('patientId', patientId);
+          // Redirect to patient dashboard
+          window.location.href = 'patientdashboard.html';
+        } else {
+          showMessage('Invalid Patient ID. Please request access if you are a new patient.', 'error');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showMessage('Unable to connect to the server. Please try again later.', 'error');
+      }
+
+      return false;
+    }
+
+    // Handle guest access (request new patient access)
+    async function handleGuestAccess() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/patient/request-access`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: 'New Patient',
+            age: null,
+            gender: null,
+            contact: null,
+            email: null
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // Store the new patient ID
+          localStorage.setItem('patientId', data.patient_id);
+          showMessage(`Access granted! Your Patient ID is: ${data.patient_id}`, 'success');
+          // Redirect to patient dashboard after a short delay
+          setTimeout(() => {
+            window.location.href = 'patientdashboard.html';
+          }, 2000);
+        } else {
+          showMessage(data.message || 'Failed to get access', 'error');
+        }
+      } catch (error) {
+        console.error('Access request error:', error);
+        showMessage('Unable to connect to the server. Please make sure the server is running at ' + SERVER_URL, 'error');
+      }
+    }
+
+    // Show message
+    function showMessage(message, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = message;
+    }
+  </script>
+</body>
+</html>

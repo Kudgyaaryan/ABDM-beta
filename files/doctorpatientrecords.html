@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Patient Records</title>
+  <!-- Copy CSS from docdash.html here -->
+  <style>
+    /* Basic Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to bottom right, #e0eafc, #cfdef3);
+    }
+    body.dark-mode {
+      background: #121212;
+      color: #e0e0e0;
+    }
+    body.dark-mode .sidebar {
+      background: #1e1e1e;
+      color: #cccccc;
+    }
+    body.dark-mode .main-content {
+      background-color: #1a1a1a;
+      color: #e0e0e0;
+      border-left-color: #444;
+    }
+    body.dark-mode .header h1 {
+       color: #66bb6a;
+     }
+    body.dark-mode .user-info span {
+       color: #cccccc;
+     }
+    .container {
+      display: flex;
+      min-height: 100vh;
+      background: transparent;
+    }
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(to bottom, #3a9d4d, #28a745);
+      padding: 20px;
+      color: white;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+    }
+    .sidebar h2 {
+      margin-bottom: 30px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    .nav-links {
+      list-style: none;
+    }
+    .nav-links li {
+      margin-bottom: 15px;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-radius: 5px;
+      transition: background-color 0.3s ease;
+    }
+    .nav-links a:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    .nav-links i {
+      margin-right: 10px;
+      font-size: 20px;
+    }
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      background-color: #f8f9fa;
+      border-left: 1px solid #d0d0d0;
+      box-shadow: inset 4px 0 10px rgba(0, 0, 0, 0.05);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      color: #28a745;
+      font-size: 24px;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-info span {
+      color: #666;
+    }
+
+    /* Add styles for this page */
+    .records-container {
+        margin-top: 20px;
+    }
+
+    .record-item {
+        background: white;
+        border: 1px solid #d0d0d0;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .record-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    body.dark-mode .record-item {
+        background: #1a1a1a;
+        border-color: #444;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .record-icon {
+        font-size: 24px;
+        color: #28a745; /* Green icon in light mode */
+        flex-shrink: 0;
+    }
+
+    body.dark-mode .record-icon {
+        color: #66bb6a; /* Greenish icon in dark mode */
+    }
+
+    .record-details {
+        flex-grow: 1;
+    }
+
+    .record-details h4 {
+        margin-top: 0;
+        margin-bottom: 5px;
+        color: #333; /* Dark text in light mode */
+    }
+     body.dark-mode .record-details h4 {
+        color: #e0e0e0; /* Light text in dark mode */
+    }
+
+    .record-details p {
+        margin-bottom: 8px;
+        color: #555; /* Medium grey text in light mode */
+        line-height: 1.5;
+    }
+    body.dark-mode .record-details p {
+        color: #cccccc; /* Lighter grey text in dark mode */
+    }
+
+    .record-details strong {
+        color: #333; /* Dark text for labels in light mode */
+    }
+    body.dark-mode .record-details strong {
+        color: #eeeeee; /* Very light text for labels in dark mode */
+    }
+
+    .record-meta {
+        font-size: 12px;
+        color: #777; /* Lighter grey for meta info in light mode */
+    }
+     body.dark-mode .record-meta {
+        color: #aaaaaa; /* Lighter grey for meta info in dark mode */
+    }
+
+    .search-bar {
+        margin-bottom: 20px;
+    }
+
+    .search-bar select {
+        width: 100%;
+        padding: 10px 15px; /* Adjusted padding */
+        border: 1px solid #ccc;
+        border-radius: 8px; /* Rounded corners */
+        font-size: 16px;
+        transition: all 0.3s ease; /* Smooth transitions */
+        appearance: none; /* Remove default dropdown arrow */
+        background-color: white; /* Light mode background */
+        background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3e%3cpolyline points="6 9 12 15 18 9"%3e%3c/polyline%3e%3c/svg%3e'); /* Custom arrow */
+        background-repeat: no-repeat;
+        background-position: right 15px center; /* Position the arrow */
+        background-size: 18px; /* Size the arrow */
+        cursor: pointer;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Subtle shadow */
+    }
+
+    /* Page entry animation */
+    @keyframes slideInFromLeft {
+      0% {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .main-content {
+      animation: slideInFromLeft 0.5s ease-out;
+    }
+
+    /* Match button styles from docdash */
+     .btn {
+       padding: 8px 15px;
+       border: 1px solid #b3b3b3; /* Windows 7 button border */
+       border-radius: 8px; /* Rounded corners */
+       cursor: pointer;
+       font-size: 14px;
+       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+       color: #333; /* Darker text color */
+       box-shadow: 0 4px 8px rgba(0,0,0,0.2); /* Floating shadow */
+     }
+     .btn-primary {
+       background-color: #28a745;
+       color: white;
+       border-color: #218838; /* Darker green border */
+     }
+     .btn-secondary {
+       background-color: #6c757d;
+       color: white;
+       border-color: #5a6268; /* Darker grey border */
+     }
+     .btn-danger {
+       background-color: #dc3545;
+       color: white;
+       border-color: #c82333; /* Darker red border */
+     }
+     .btn:hover {
+       transform: translateY(-2px);
+       box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+     }
+     .btn:active {
+       transform: translateY(0);
+       box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+     }
+
+     /* Dark mode button styles */
+     body.dark-mode .btn {
+       border-color: #555;
+       background-color: #282828;
+       color: #e0e0e0;
+       box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+     }
+
+     body.dark-mode .btn-primary {
+       background-color: #66bb6a;
+       border-color: #5cb85c;
+       color: #1e1e1e;
+     }
+
+     body.dark-mode .btn-secondary {
+       background-color: #5a6268;
+       border-color: #4c5357;
+       color: white;
+     }
+
+     body.dark-mode .btn-danger {
+       background-color: #dc3545;
+       border-color: #c82333;
+       color: white;
+     }
+     /* Animated Toggle Switch Styles (copy from docdash) */
+   .switch {
+     position: relative;
+     display: inline-block;
+     width: 50px;
+     height: 24px;
+     margin-left: 15px;
+     vertical-align: middle;
+   }
+
+   .switch input {
+     opacity: 0;
+     width: 0;
+     height: 0;
+   }
+
+   .slider {
+     position: absolute;
+     cursor: pointer;
+     top: 0;
+     left: 0;
+     right: 0;
+     bottom: 0;
+     background: linear-gradient(to right, #7ac1f2, #45a2f2);
+     transition: .4s;
+     border-radius: 24px;
+      overflow: hidden;
+   }
+
+   .slider:before {
+     position: absolute;
+     content: "";
+     height: 20px;
+     width: 20px;
+     left: 2px;
+     bottom: 2px;
+     background-color: #f4d35e;
+     transition: .4s;
+     border-radius: 50%;
+     z-index: 1;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+   }
+
+    .slider::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><circle cx="20" cy="30" r="10" fill="%23ffffff"/><circle cx="40" cy="20" r="15" fill="%23ffffff"/><circle cx="70" cy="25" r="12" fill="%23ffffff"/></svg>');
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 1;
+      transition: opacity 0.4s ease;
+    }
+
+   input:checked + .slider {
+     background: linear-gradient(to right, #1a2a3a, #2a4a6a);
+   }
+
+   input:checked + .slider:before {
+     transform: translateX(26px);
+     background-color: #e0e0e0;
+     box-shadow: 0 0 5px rgba(255,255,255,0.3);
+   }
+
+   input:checked + .slider::after {
+     opacity: 0;
+   }
+
+   input:checked + .slider::before,
+   .slider::before {
+   }
+
+   input:checked + .slider::after,
+   .slider::after {
+   }
+   * {
+     transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;
+   }
+    .modal, .modal-content, .btn, .custom-select, .custom-options, .form-group input, .form-group textarea, .option, .action-card, .patient-list, .patient-list h2, .patient-table th, .patient-table td {
+      transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, background 0.5s ease, transform 0.5s ease, opacity 0.5s ease;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Doctor Portal</h2>
+      <ul class="nav-links">
+        <li><a href="docdash.html"><i class="fas fa-home"></i> Dashboard</a></li>
+        <li><a href="newpatient.html"><i class="fas fa-user-plus"></i> New Patient</a></li>
+        <li><a href="#"><i class="fas fa-users"></i> Patient List</a></li>
+        <li><a href="#"><i class="fas fa-calendar"></i> Appointments</a></li>
+        <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="landing.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+      <!-- Dark Mode Toggle -->
+      <li class="dark-mode-toggle" style="margin-top: auto;">
+        <a href="#" >
+          <!-- Animated Toggle Switch -->
+          <label class="switch">
+            <input type="checkbox" id="darkModeToggleCheckbox">
+            <span class="slider round"></span>
+          </label>
+        </a>
+      </li>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header">
+        <h1>Patient Records for <span id="patientId"></span></h1>
+        <div class="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="doctorFullName">Dr. John Smith</span>
+        </div>
+      </div>
+
+      <div class="search-bar">
+          <select id="searchDiagnosis">
+              <option value="">Search by Medical Specialty</option>
+          </select>
+      </div>
+
+      <div class="records-container" id="recordsContainer">
+          <!-- Records will be loaded here -->
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = 'http://localhost:5000';
+    const doctorId = 1; // Default doctor ID
+    let allRecords = []; // To store all fetched records for filtering
+
+    // Mapping of diagnosis types to Font Awesome icon classes
+    const iconMap = {
+        "Allergist": "fa-allergies",
+        "Anesthesiologist": "fa-procedures",
+        "Cardiologist": "fa-heartbeat",
+        "Dermatologist": "fa-user-md",
+        "Endocrinologist": "fa-pills",
+        "ENT Specialist": "fa-ear",
+        "Family Physician": "fa-user-md",
+        "Gastroenterologist": "fa-stomach",
+        "General Surgeon": "fa-user-md",
+        "Geriatrician": "fa-user-md",
+        "Gynecologist": "fa-female",
+        "Hematologist": "fa-tint",
+        "Infectious Disease Specialist": "fa-virus",
+        "Internal Medicine": "fa-user-md",
+        "Nephrologist": "fa-kidneys",
+        "Neurologist": "fa-brain",
+        "Obstetrician": "fa-baby",
+        "Oncologist": "fa-disease",
+        "Ophthalmologist": "fa-eye",
+        "Orthopedist": "fa-bone",
+        "Pediatrician": "fa-baby",
+        "Physiatrist": "fa-walking",
+        "Plastic Surgeon": "fa-user-md",
+        "Podiatrist": "fa-shoe-prints",
+        "Psychiatrist": "fa-brain",
+        "Pulmonologist": "fa-lungs",
+        "Radiologist": "fa-x-ray",
+        "Rheumatologist": "fa-bone",
+        "Sports Medicine": "fa-running",
+        "Urologist": "fa-user-md"
+    };
+
+    // Function to get patient ID from URL
+    function getPatientIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('patientId');
+    }
+
+    // Load patient records
+    async function loadRecords(patientId) {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/get-records/${patientId}`);
+        const data = await response.json();
+
+        if (data.success) {
+          allRecords = data.records; // Store fetched records
+          displayRecords(allRecords); // Display all records initially
+        } else {
+          document.getElementById('recordsContainer').innerHTML = '<p>Error loading records.</p>';
+          showMessage(data.message || 'Failed to load records', 'error');
+        }
+      } catch (error) {
+        console.error('Error loading records:', error);
+        document.getElementById('recordsContainer').innerHTML = '<p>Error loading records.</p>';
+        showMessage('Error loading records', 'error');
+      }
+    }
+
+    // Display records in the container
+    function displayRecords(records) {
+      const recordsContainer = document.getElementById('recordsContainer');
+      recordsContainer.innerHTML = ''; // Clear previous records
+
+      if (records.length === 0) {
+        recordsContainer.innerHTML = '<p>No records found for this patient.</p>';
+        return;
+      }
+
+      records.forEach(record => {
+        const recordItem = document.createElement('div');
+        recordItem.className = 'record-item';
+
+        const iconClass = iconMap[record.diagnosis_type] || 'fa-user-md'; // Default icon if not found
+        const formattedDate = new Date(record.created_at).toLocaleString();
+
+        recordItem.innerHTML = `
+          <i class="fas ${iconClass} record-icon"></i>
+          <div class="record-details">
+            <h4>${record.diagnosis_type}</h4>
+            <p><strong>Symptoms:</strong> ${record.symptoms}</p>
+            <p><strong>Prescription:</strong> ${record.prescription}</p>
+            ${record.follow_up ? `<p><strong>Follow-up:</strong> ${record.follow_up}</p>` : ''}
+            ${record.lab_reports ? `<p><strong>Lab Reports:</strong> ${record.lab_reports}</p>` : ''}
+            <div class="record-meta">Created on: ${formattedDate} by Doctor ID: ${record.doctor_id}</div>
+          </div>
+        `;
+        recordsContainer.appendChild(recordItem);
+      });
+    }
+
+    // Filter records based on search input
+    function filterRecords() {
+        const searchValue = document.getElementById('searchDiagnosis').value.toLowerCase(); // Get selected value
+        const filteredRecords = allRecords.filter(record => {
+            // Filter by diagnosis type (case-insensitive)
+            return searchValue === '' || record.diagnosis_type.toLowerCase().includes(searchValue);
+        });
+        displayRecords(filteredRecords);
+    }
+
+    // Show message (copy from docdash)
+    function showMessage(message, type) {
+      // Implement message display similar to docdash if needed
+      console.log(`Message (${type}): ${message}`);
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      const patientId = getPatientIdFromUrl();
+      if (patientId) {
+        document.getElementById('patientId').textContent = patientId;
+        loadRecords(patientId);
+      } else {
+        document.getElementById('recordsContainer').innerHTML = '<p>No patient ID provided.</p>';
+      }
+
+      // Populate the specialty dropdown and add event listener
+      const searchDiagnosisSelect = document.getElementById('searchDiagnosis');
+      for (const specialty in iconMap) {
+          const option = document.createElement('option');
+          option.value = specialty;
+          option.textContent = specialty;
+          searchDiagnosisSelect.appendChild(option);
+      }
+      searchDiagnosisSelect.addEventListener('change', filterRecords);
+
+      // Dark Mode Implementation (copy from docdash)
+      const darkModeCheckbox = document.getElementById('darkModeToggleCheckbox');
+
+      function setTheme(theme) {
+          document.body.classList.remove('dark-mode');
+          if (theme === 'dark') {
+              document.body.classList.add('dark-mode');
+              if (darkModeCheckbox) darkModeCheckbox.checked = true;
+          } else {
+               if (darkModeCheckbox) darkModeCheckbox.checked = false;
+          }
+           localStorage.setItem('theme', theme);
+      }
+
+      function toggleDarkMode() {
+          const currentTheme = localStorage.getItem('theme') || 'light';
+          const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+          setTheme(newTheme);
+      }
+
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+
+      if (darkModeCheckbox) {
+         darkModeCheckbox.addEventListener('change', toggleDarkMode);
+      }
+
+    });
+
+  </script>
+</body>
+</html> 

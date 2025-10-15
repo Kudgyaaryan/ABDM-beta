@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Access Request</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #dff0d8;
+            color: #3c763d;
+        }
+        .error {
+            background-color: #f2dede;
+            color: #a94442;
+        }
+        .id-display {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+        .generate-btn {
+            background-color: #007bff;
+        }
+        .generate-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Request Doctor Access</h2>
+        <div class="id-display">
+            <strong>Your Patient ID:</strong> <span id="displayPatientId">Not generated yet</span>
+        </div>
+        <button class="generate-btn" onclick="generatePatientId()">Generate New Patient ID</button>
+        <form id="accessForm">
+            <div class="form-group">
+                <label for="doctorId">Doctor ID:</label>
+                <input type="text" id="doctorId" value="1" readonly>
+                <small>(Default doctor ID is 1)</small>
+            </div>
+            <button type="submit">Request Access</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        let currentPatientId = null;
+        const SERVER_URL = 'http://localhost:5000';
+
+        function generatePatientId() {
+            // Generate a random 6-digit number
+            const randomNum = Math.floor(100000 + Math.random() * 900000);
+            // Add timestamp to make it unique
+            const timestamp = Date.now().toString().slice(-4);
+            currentPatientId = `PAT${randomNum}${timestamp}`;
+            document.getElementById('displayPatientId').textContent = currentPatientId;
+        }
+
+        // Generate a patient ID when the page loads
+        generatePatientId();
+
+        // Check server status
+        async function checkServerStatus() {
+            try {
+                const response = await fetch(`${SERVER_URL}/api/doctor/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+                return response.ok;
+            } catch (error) {
+                console.error('Server check error:', error);
+                return false;
+            }
+        }
+
+        // Show server status when page loads
+        window.addEventListener('load', async () => {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = 'message';
+            messageDiv.textContent = 'Checking server connection...';
+            
+            const isServerRunning = await checkServerStatus();
+            if (!isServerRunning) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Server is not running. Please start the Flask server first.';
+            } else {
+                messageDiv.className = 'message success';
+                messageDiv.textContent = 'Server is running! You can proceed.';
+            }
+        });
+
+        document.getElementById('accessForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentPatientId) {
+                alert('Please generate a Patient ID first');
+                return;
+            }
+
+            const doctorId = document.getElementById('doctorId').value;
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = 'message';
+            messageDiv.textContent = 'Sending request...';
+            
+            try {
+                const response = await fetch(`${SERVER_URL}/api/request-access`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatientId,
+                        doctor_id: doctorId
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = 'Access request sent successfully!';
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = data.message || 'Failed to send request';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Error connecting to server. Make sure the Flask server is running on http://localhost:5000';
+            }
+        });
+    </script>
+</body>
+</html> 
