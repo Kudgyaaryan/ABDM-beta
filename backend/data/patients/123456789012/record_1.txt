@@ -1,0 +1,6 @@
+Medical Record #1
+Date: 2025-10-15 18:16:10.665520
+Diagnosis Type: Urologist
+Symptoms: cold, cough, fever, headache, eyes pain
+Prescription: crosin, dolo, cough syrup
+Follow-up Instructions: kela mat lena muh me

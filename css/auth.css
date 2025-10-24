@@ -1,0 +1,122 @@
+body {
+  background: #0a0a10;
+  color: #e0e0e0;
+  font-family: 'Montserrat', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.auth-container {
+  background: #1a1a2e;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  width: 350px;
+  text-align: center;
+}
+
+.auth-container h2 {
+  margin-bottom: 20px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tab-group {
+  display: flex;
+  margin-bottom: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  background: #2e2e4f;
+  color: #b0b0b0;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.tab.active {
+  background: #ff007f;
+  color: #fff;
+}
+
+.form-group {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  color: #b0b0b0;
+  font-size: 0.95rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #2e2e4f;
+  color: #e0e0e0;
+  font-size: 1rem;
+  margin-bottom: 2px;
+  box-sizing: border-box;
+}
+
+.form-button {
+  width: 100%;
+  padding: 12px;
+  background: #ff007f;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background 0.3s;
+}
+
+.form-button:hover {
+  background: #e60073;
+}
+
+.google-btn {
+  background: #4285F4;
+  margin-bottom: 10px;
+}
+
+.google-btn:hover {
+  background: #357ae8;
+}
+
+.message {
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.message.error {
+  background: #f2dede;
+  color: #a94442;
+}
+
+.message.success {
+  background: #dff0d8;
+  color: #3c763d;
+}
+
+.message.info {
+  background: #d9edf7;
+  color: #31708f;
+}

@@ -1,0 +1,6 @@
+Medical Record #2
+Date: 2025-10-15 13:54:33.857112
+Diagnosis Type: Sports Medicine
+Symptoms: chala nahi jaata
+Prescription: rest kro
+Follow-up Instructions: maa chudao
